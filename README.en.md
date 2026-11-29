@@ -42,7 +42,7 @@ Building this tool over tens of millions of tokens of real coding logs taught us
 
 ## Architecture & Interface Gallery
 
-![Skills-Harness Three-Channel Architecture](docs/images/framework-overview.jpg)
+![Skills-Harness Three-Channel Architecture](docs/images/framework-overview.png)
 
 | Workbench Home | History Sources |
 | :---: | :---: |
@@ -69,7 +69,7 @@ If you find this open-source workbench, three-channel compilation pipeline, or e
 
 ```bibtex
 @article{wu2026skillsharness,
-  author  = {Wu, Yonghao},
+  author  = {Wu, Yonghao and Wu, Jiayang and Gan, Wensheng and Yu, Philip S.},
   title   = {Skills-Harness: Compiling Noisy Multi-Platform Conversational Logs into Privacy Vaults, Executable Agent Harnesses, and Verifiable Skills},
   year    = {2026},
   url     = {https://github.com/WYH302/skills-harness},

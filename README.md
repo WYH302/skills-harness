@@ -74,7 +74,7 @@
 
 ### 1. 三通道编译架构 / Three-Channel Compiler Architecture
 
-![Skills-Harness Three-Channel Architecture](docs/images/framework-overview.jpg)
+![Skills-Harness Three-Channel Architecture](docs/images/framework-overview.png)
 
 > **流程简述 / Pipeline Summary**：**(1) 三重防污染筛与通道 1 本地隐私保险箱 ($\mathcal{P}$)**（AES-256-GCM 隔离 10 类隐私与密钥，替换为 `[VAULT:ID]`） $\rightarrow$ **(2) 本机纯 CPU 单调 CELF CTSS 预筛**（0 LLM 调用、0 VRAM，95%–99.6% 压缩下保住稀疏纠正） $\rightarrow$ **(3) 双路符号边界编译**：通道 2 输出 **`ECC`/Claude Code `hooks.json` 与 `Codex CLI` `.rules` ($\mathcal{H}$)**，通道 3 经 Hybrid Anchor Gate + Kahn DAG + 防火墙输出 100% 原文溯源的 **`SKILL.md` ($\mathcal{K}$)**。
 
@@ -187,7 +187,7 @@ skills-harness/
 
 ```bibtex
 @article{wu2026skillsharness,
-  author  = {Wu, Yonghao},
+  author  = {Wu, Yonghao and Wu, Jiayang and Gan, Wensheng and Yu, Philip S.},
   title   = {Skills-Harness: Compiling Noisy Multi-Platform Conversational Logs into Privacy Vaults, Executable Agent Harnesses, and Verifiable Skills},
   year    = {2026},
   url     = {https://github.com/WYH302/skills-harness},

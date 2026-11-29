@@ -10,6 +10,7 @@ experiments/
 paper/
 business/
 others/
+top3_reference_architectures/
 .env*
 *.sqlite*
 *.db*
