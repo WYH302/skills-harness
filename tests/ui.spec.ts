@@ -217,3 +217,99 @@ test('desktop demo, evidence, editing, rollback, lifecycle, bilingual settings, 
     await app?.close();await fixture.close();if(path.dirname(path.resolve(temp))!==path.resolve(tmpdir())||!path.basename(temp).startsWith('skillharbor-ui-'))throw new Error('Unsafe temporary cleanup');await rm(temp,{recursive:true,force:true});
   }
 });
+
+
+test('appearance theme persistence, 3-channel harness simulator, privacy vault sandbox, and boot diagnostics', async () => {
+  test.setTimeout(90_000);
+  const directory = await mkdtemp(path.join(tmpdir(), 'skillharbor-v1-ux-'));
+  const data = path.join(directory, 'data');
+  const env: Record<string, string> = {
+    ...Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === 'string')),
+    SKILLHARBOR_DATA_DIR: data,
+    SKILLHARBOR_TEST: '1',
+    SKILLHARBOR_DEMO: '1',
+    SKILLHARBOR_TEST_HOME: path.join(directory, 'home')
+  };
+  delete env.ELECTRON_RUN_AS_NODE;
+  let app: ElectronApplication | undefined;
+  try {
+    app = await electron.launch({ args: [process.cwd()], env, timeout: 45_000 });
+    let page = await app.firstWindow();
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.getByRole('heading', { name: '把经验，变成你的 Skills。' })).toBeVisible({ timeout: 30_000 });
+    await expect.poll(async () => {
+      const s = await page.evaluate(() => window.skillharbor.request<{ demo: boolean; run: { status: string } | null; stats: { skills: number } }>('getState'));
+      return s.demo && s.run?.status === 'completed' && s.stats.skills === 3;
+    }, { timeout: 45_000 }).toBe(true);
+
+    // 1. Verify boot diagnostics
+    const diag = await page.evaluate(() => window.skillharbor.request<import('../src/shared/types').BootDiagnostics>('getDiagnostics'));
+    expect(diag.bootMs).toBeGreaterThanOrEqual(0);
+    expect(diag.startupLogPath).toContain('startup.log');
+
+    // 2. Capture Light mode Home & navigate via 3-channel strip to Privacy Vault (P)
+    await page.evaluate(() => window.skillharbor.request('setAppearance', { themeMode: 'light', accent: 'teal' }));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: 'test-results/qa-home-light.png' });
+
+    await page.locator('.channel-strip-card').first().click();
+    await expect(page.getByRole('heading', { name: '本地隐私保险箱与信息流隔离' })).toBeVisible();
+    await page.getByRole('button', { name: '运行隔离测试' }).click();
+    await expect(page.locator('.sandbox-output')).toContainText('[VAULT:DB_URI_01]');
+    await expect(page.locator('.sandbox-output')).toContainText('[VAULT:API_KEY_01]');
+    await expect(page.locator('.sandbox-output')).toContainText('a1b2c3d4e5f67890abcdef1234567890abcdef12');
+    await expect(page.locator('.sandbox-output')).toContainText('v2.4.1');
+    await page.screenshot({ path: 'test-results/qa-privacy-light.png' });
+
+    // 3. Switch to Appearance Settings, select Dark mode + Cobalt accent (must NOT trigger dirty save bar)
+    await page.getByRole('navigation').getByRole('button', { name: '设置与隐私' }).click();
+    await expect(page.getByRole('heading', { name: '外观与显示' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/qa-settings-light.png' });
+    await page.getByRole('radio', { name: '深色' }).click();
+    await page.getByRole('radio', { name: '钴蓝' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'cobalt');
+    await expect(page.locator('.settings-save-bar')).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/qa-settings-dark.png' });
+
+    // Switch back to teal dark for cohesive screenshots
+    await page.getByRole('radio', { name: '澄青' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal');
+
+    // 4. Test Agent Harness (H) tab live guard simulator in Dark mode
+    await page.getByRole('navigation').getByRole('button', { name: /技能库/ }).click();
+    await page.getByRole('tab', { name: /Agent 马具/ }).click();
+    await expect(page.getByRole('heading', { name: '开源 Agent 马具编译器' })).toBeVisible();
+    await page.getByRole('button', { name: /billing 禁用 --force/ }).click();
+    await expect(page.locator('.verdict-banner.is-block')).toBeVisible();
+    await expect(page.locator('.verdict-banner')).toContainText('exit code 2');
+    await page.screenshot({ path: 'test-results/qa-harness-dark.png' });
+
+    await page.getByRole('button', { name: /staging 合法迁移/ }).click();
+    await expect(page.locator('.verdict-banner.is-allow')).toBeVisible();
+    await expect(page.locator('.verdict-banner')).toContainText('exit code 0');
+
+    // 5. Capture Dark mode Home and Library
+    await page.getByRole('navigation').getByRole('button', { name: '采集与生成' }).click();
+    await page.screenshot({ path: 'test-results/qa-home-dark.png' });
+    await page.getByRole('navigation').getByRole('button', { name: /技能库/ }).click();
+    await page.getByRole('tab', { name: /技能手册/ }).click();
+    await page.screenshot({ path: 'test-results/qa-library-dark.png' });
+
+    // 6. Restart Electron and verify Dark mode + Teal accent persisted automatically!
+    await app.close();
+    app = undefined;
+    app = await electron.launch({ args: [process.cwd()], env, timeout: 45_000 });
+    page = await app.firstWindow();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal');
+    expect(errors).toEqual([]);
+  } finally {
+    await app?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});

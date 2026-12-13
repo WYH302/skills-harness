@@ -16,3 +16,9 @@ top3_reference_architectures/
 *.db*
 *.log
 !tests/fixtures/**
+
+# Local paper assets (excluded from open-source repo)
+PhilipYU.jpg
+wsgan.jpg
+wu_ieee.png
+yonghao_wu_ieee.png

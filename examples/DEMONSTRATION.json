@@ -31,11 +31,11 @@
       }
     ],
     "run": {
-      "id": "eb9f9046-97d2-47cf-820b-1206413d5f69",
+      "id": "192295e6-8193-4029-9aa0-011530ce0f31",
       "outputLanguage": "zh",
       "status": "completed",
       "stage": "done",
-      "startedAt": "2026-11-11T13:16:35.306Z",
+      "startedAt": "2026-12-13T04:09:16.281Z",
       "sources": [
         "chatgpt",
         "claude",
@@ -117,7 +117,7 @@
       "input": "collect",
       "collectionComplete": true,
       "processedConversations": 8,
-      "budgetSessionId": "eb9f9046-97d2-47cf-820b-1206413d5f69",
+      "budgetSessionId": "192295e6-8193-4029-9aa0-011530ce0f31",
       "usage": [],
       "budget": {
         "maxCalls": 12,
@@ -153,7 +153,7 @@
         "plannedInputChars": 0
       },
       "supportedSkills": 3,
-      "finishedAt": "2026-11-11T13:16:35.387Z"
+      "finishedAt": "2026-12-13T04:09:16.369Z"
     }
   },
   "unchanged": {
@@ -198,5 +198,5 @@
       }
     ]
   },
-  "artifactHash": "35d97e18d8b2f42cc9de00d0bc88ac7c23f1bf9503920921812c6493a0d08a00"
+  "artifactHash": "88d7a3dd9c8cab318435641b09d6e504f95fda26bb3dd7e8773a8750b0053496"
 }

@@ -6,6 +6,13 @@ export const LOCAL_SOURCES:SourceId[] = ['codex','claude-code','antigravity','ge
 export const IMPORT_SOURCES:SourceId[] = ['copilot','meta-ai','doubao','qwen','yuanbao','kimi','github-copilot'];
 export type Language='zh'|'en';
 export type SkillOutputLanguage='interface'|'zh'|'en'|'source';
+export type ThemeMode='system'|'light'|'dark';
+export type AccentPreset='teal'|'graphite'|'cobalt'|'emerald'|'amber';
+export type FontScale='compact'|'default'|'comfortable';
+export type DensityMode='comfortable'|'compact';
+export interface AppearanceSettings {themeMode:ThemeMode; accent:AccentPreset; fontScale:FontScale; density:DensityMode; reducedMotion:boolean}
+export interface BootDiagnostics {version:string; platform:string; arch:string; electron:string; node:string; bootMs:number; storeMs:number; bridgeMs:number; windowMs:number; startupLogPath:string; resolvedTheme:'light'|'dark'}
+export interface ThreeChannelOverview {privacyFindings:number; privacyUnique:number; harnessRules:number; skillsCount:number}
 export interface Message { id: string; role: 'user'|'assistant'|'system'|'tool'; text: string; timestamp?: string; toolName?: string; artifactRefs?: string[] }
 export interface Conversation { id?: string; source: SourceId; externalId: string; title: string; createdAt?: string; updatedAt?: string; url?: string; messages: Message[]; completeness: 'full'|'partial'|'unknown'; warnings: string[]; collectedAt?: string; locator?: string }
 export interface HistoryInstance {id:string;source:SourceId;label:string;environment:'native'|'wsl';roots:string[];historyCount:number;countExact:boolean;state:'ready'|'permission'|'empty'|'not-found'|'offline';detail:string}
@@ -32,7 +39,7 @@ export interface SelectionGroupView {id:string;title:string;episodes:number;conv
 export interface Run {id:string; outputLanguage?:'zh'|'en'|'source'; status:'running'|'completed'|'cancelled'|'interrupted'|'failed'; stage:'collecting'|'preparing'|'analyzing'|'generating'|'done'; startedAt:string; finishedAt?:string; sources:SourceId[]; sourceProgress:Partial<Record<SourceId,SourceProgress>>; episodes:number; skills:number; supportedSkills?:number; modelCalls:number; inputChars:number; cached:number; warnings:string[]; dateFrom?:string; dateTo?:string; input?:'collect'|'import'|'analysis'; collectionComplete?:boolean; processedConversations?:number; analysisTotal?:number; pendingAnalysis?:number;selection?:SelectionSummary;organization?:OrganizationProgress;resources?:ResourceProgress;usage?:UsageEntry[];budgetSessionId?:string;budget?:{maxCalls:number;maxChars:number};outputChars?:number}
 export interface Destination {id:string; title:string; path:string; exists:boolean; verified:boolean; detail:string}
 export interface BrowserConnection {port:number;paired:boolean;pairingCode?:string;clients?:{id:string;name:string;online:boolean}[];selectedClientId?:string}
-export interface AppState {settings:Settings;historyScope?:string; sources:SourceAvailability[];generators?:GenerationOption[];auth?:{status:'idle'|'waiting'|'connected'|'error';message:string};discovering?:boolean;selection?:{sources:SourceId[];instances?:string[];range:boolean;from:string;to:string};skills:Skill[]; run:Run|null; stats:{conversations:number; messages:number; episodes:number; skills:number}; destinations:Destination[]; bridge:BrowserConnection; demo:boolean}
+export interface AppState {settings:Settings; appearance:AppearanceSettings; resolvedTheme:'light'|'dark'; threeChannel:ThreeChannelOverview; appVersion:string; historyScope?:string; sources:SourceAvailability[];generators?:GenerationOption[];auth?:{status:'idle'|'waiting'|'connected'|'error';message:string};discovering?:boolean;selection?:{sources:SourceId[];instances?:string[];range:boolean;from:string;to:string};skills:Skill[]; run:Run|null; stats:{conversations:number; messages:number; episodes:number; skills:number}; destinations:Destination[]; bridge:BrowserConnection; demo:boolean}
 export interface RunRequest {sources:SourceId[]; dateFrom?:string; dateTo?:string; resume?:boolean}
 export interface EvidenceView {episode:Episode; conversation:Conversation|null;conversations?:Conversation[]}
 export interface SkillHarborAPI {request<T=unknown>(method:string, args?:unknown):Promise<T>; onUpdate(listener:()=>void):()=>void}

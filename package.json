@@ -1,9 +1,9 @@
 {
   "name": "skills-harness",
   "productName": "Skills-Harness",
-  "version": "0.1.14",
+  "version": "1.0.0",
   "private": true,
-  "description": "A local-first engineering harness that distills massive AI chat histories into reusable Agent Skills via TF-IDF/cosine pre-filtering and budget-controlled LLM synthesis.",
+  "description": "Local-first three-channel conversational log compiler turning AI chat histories into an AES-256-GCM Privacy Vault, executable Agent Harnesses (ECC/Codex), and verifiable SKILL.md playbooks.",
   "author": "skills-harness contributors",
   "license": "MIT",
   "type": "module",
@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.0",
-    "@fontsource-variable/noto-sans-sc": "5.3.1",
     "@playwright/test": "^1.58.2",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.0",

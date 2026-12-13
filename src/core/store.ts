@@ -15,7 +15,9 @@ export class Store {
     const filename=path.join(dir,'skillharbor.sqlite');
     this.db=new DatabaseSync(filename);
     try {chmodSync(filename,0o600);} catch { /* Windows ACLs use the user's profile permissions. */ }
-    this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
+    // Set busy_timeout FIRST so rapid close/reopen waits for prior WAL checkpoints instead of throwing SQLITE_BUSY.
+    this.db.exec('PRAGMA busy_timeout=5000;');
+    this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;
       CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS conversations(id TEXT PRIMARY KEY,source TEXT NOT NULL,external_id TEXT NOT NULL,hash TEXT NOT NULL,transcript_hash TEXT NOT NULL,body TEXT NOT NULL,processed_hash TEXT, UNIQUE(source,external_id));
       CREATE INDEX IF NOT EXISTS transcript_idx ON conversations(transcript_hash);

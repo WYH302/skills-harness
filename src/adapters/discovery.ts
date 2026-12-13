@@ -63,13 +63,16 @@ async function inventory(source:SourceId,roots:string[],projectPath?:string,stab
           }
           let db:DatabaseSync|undefined;
           try {
-            db=new DatabaseSync(file,{readOnly:true});db.exec('PRAGMA busy_timeout=1000');
+            db=new DatabaseSync(file,{readOnly:true});db.exec('PRAGMA busy_timeout=500; PRAGMA query_only=ON;');
             const tables=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>String(row.name)));
             if(source==='opencode'&&tables.has('session')&&tables.has('message')) {
               const count=Number(db.prepare('SELECT count(*) n FROM session s WHERE EXISTS (SELECT 1 FROM message m WHERE m.session_id=s.id)').get()!.n);value.count+=count;value.readable ||=count>0;
             }else if(source==='cursor')for(const table of ['cursorDiskKV','ItemTable'].filter(name=>tables.has(name))) {
-              const count=Number(db.prepare(`SELECT count(*) n FROM ${table} WHERE key LIKE 'composerData:%' AND (value LIKE '%"bubbleId"%' OR value LIKE '%"role"%' OR EXISTS (SELECT 1 FROM ${table} b WHERE b.key LIKE 'bubbleId:' || substr(${table}.key, 14) || ':%'))`).get()!.n);
-              const bubbles=Number(db.prepare(`SELECT count(*) n FROM ${table} WHERE key LIKE 'bubbleId:%'`).get()!.n);value.count+=count;value.readable ||=count>0||bubbles>0;value.exact=false;
+              // Fast O(log N) B-tree primary-key range scan instead of full-table value LIKE scan (prevents multi-second startup freezes on 1GB+ Cursor DBs).
+              const count=Number(db.prepare(`SELECT count(*) n FROM ${table} WHERE key >= 'composerData:' AND key < 'composerData;'`).get()!.n);
+              const hasBubble=!!db.prepare(`SELECT 1 FROM ${table} WHERE key >= 'bubbleId:' AND key < 'bubbleId;' LIMIT 1`).get();
+              const hasComposer=count>0&&!!db.prepare(`SELECT 1 FROM ${table} WHERE key >= 'composerData:' AND key < 'composerData;' AND length(value) > 64 LIMIT 1`).get();
+              value.count+=count;value.readable ||=hasBubble||hasComposer;value.exact=false;
             }
           }catch{value.exact=false;}finally{db?.close();}
         }
@@ -111,12 +114,16 @@ async function discoveryOptions(options:DiscoveryOptions):Promise<DiscoveryOptio
   const environment={...process.env};
   // A GUI launched from Explorer may have an older environment than the user's
   // saved application configuration. Read only these named path variables.
-  if(process.platform==='win32')await Promise.allSettled(['CODEX_HOME','CLAUDE_CONFIG_DIR','ANTIGRAVITY_HOME','GEMINI_HOME','OPENCLAW_HOME','HERMES_HOME','DEEPSEEK_HOME','XDG_DATA_HOME','XDG_CONFIG_HOME'].map(async key=>{
-    if(environment[key])return;
-    const reply=await runCommand('reg.exe',['query','HKCU\\Environment','/v',key],{timeout:2000,maxBytes:6000});
-    const value=reply.stdout.match(/REG_(?:EXPAND_)?SZ\s+(.+)$/m)?.[1]?.trim();
-    if(value)environment[key]=value.replace(/%([^%]+)%/g,(original,name)=>environment[name]||environment[name.toUpperCase()]||original);
-  }));
+  if(process.platform==='win32')try {
+    // One single reg.exe query instead of spawning 9 separate processes on every app launch.
+    const wanted=new Set(['CODEX_HOME','CLAUDE_CONFIG_DIR','ANTIGRAVITY_HOME','GEMINI_HOME','OPENCLAW_HOME','HERMES_HOME','DEEPSEEK_HOME','XDG_DATA_HOME','XDG_CONFIG_HOME']);
+    const reply=await runCommand('reg.exe',['query','HKCU\\Environment'],{timeout:2500,maxBytes:64000});
+    if(reply.code===0)for(const line of reply.stdout.split(/\r?\n/)) {
+      const m=line.match(/^\s*([A-Z0-9_]+)\s+REG_(?:EXPAND_)?SZ\s+(.+)$/i);
+      if(!m)continue;const key=m[1].toUpperCase();if(!wanted.has(key)||environment[key])continue;
+      environment[key]=m[2].trim().replace(/%([^%]+)%/g,(original,name)=>environment[name]||environment[name.toUpperCase()]||original);
+    }
+  }catch{}
   const roots={...options.roots};
   if(!roots.opencode){const executable=await findExecutable('opencode');if(executable)try{
     const reply=await runCommand(executable,['debug','paths'],{timeout:4000,maxBytes:16000,env:{...toolEnvironment(),...Object.fromEntries(['XDG_DATA_HOME','XDG_CONFIG_HOME'].filter(key=>environment[key]).map(key=>[key,environment[key]]))}});
@@ -133,13 +140,22 @@ function localExecutableName(source:SourceId):string {
   return source;
 }
 export async function discoverLocalSources(options:DiscoveryOptions={}):Promise<SourceAvailability[]> {
-  const effective=await discoveryOptions(options);const roots=localRoots(effective);const output:SourceAvailability[]=[];
-  for(const source of localIds) {
-    const native=await instance(source,options.projectPath&&source!=='codex'?[]:roots[source],process.platform==='win32'?'Windows':'本机','native',options.projectPath,options.stableBefore);
-    const installed=!!await findExecutable(localExecutableName(source),options.home);
-    const ready=native.state==='ready';const status:SourceAvailability={id:source,title:SOURCE_NAMES[source],kind:'local',available:ready,connected:ready,mode:source==='cursor'?'limited':'automatic',detail:ready?native.detail:installed?'已找到程序，暂未确认可读取的历史。 / App found, but no readable history confirmed.':native.detail,locations:roots[source],instances:[native],historyCount:native.historyCount,countExact:native.countExact,discoveryState:native.state,appInstalled:installed};
-    output.push(status);options.onSource?.(status);
-  }
+  const effective=await discoveryOptions(options);const roots=localRoots(effective);
+  const output:SourceAvailability[]=new Array(localIds.length);
+  const queue=localIds.map((source,idx)=>({source,idx}));
+  const worker=async()=>{
+    while(queue.length){
+      const next=queue.shift()!;const {source,idx}=next;
+      const native=await instance(source,options.projectPath&&source!=='codex'?[]:roots[source],process.platform==='win32'?'Windows':'本机','native',options.projectPath,options.stableBefore);
+      const installed=!!await findExecutable(localExecutableName(source),options.home);
+      const ready=native.state==='ready';
+      const status:SourceAvailability={id:source,title:SOURCE_NAMES[source],kind:'local',available:ready,connected:ready,mode:source==='cursor'?'limited':'automatic',detail:ready?native.detail:installed?'已找到程序，暂未确认可读取的历史。 / App found, but no readable history confirmed.':native.detail,locations:roots[source],instances:[native],historyCount:native.historyCount,countExact:native.countExact,discoveryState:native.state,appInstalled:installed};
+      output[idx]=status;options.onSource?.(status);
+      // Yield back to the event loop between sources so UI frames and IPC stay buttery smooth.
+      await new Promise<void>(resolve=>setImmediate(resolve));
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(3,localIds.length)},()=>worker()));
   if(!options.home&&!options.projectPath)for(const extra of await wslInstances(!!options.wakeWSL)) {
     const source=output.find(item=>item.id===extra.source)!;source.instances!.push(extra);
     if(extra.state==='ready'){source.available=true;source.connected=true;source.historyCount=(source.historyCount||0)+extra.historyCount;source.countExact=!!source.countExact&&extra.countExact;source.discoveryState='ready';source.detail=`发现可用历史 · ${source.historyCount} 段候选 / Saved history found`;}options.onSource?.({...source});

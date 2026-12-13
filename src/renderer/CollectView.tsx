@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronRight, Cpu, HardDrive, KeyRound, Layers, LoaderCircle, Pause, Play, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, Cpu, HardDrive, KeyRound, Layers, LibraryBig, LoaderCircle, Lock, Pause, Play, Shield, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
 import { type SourceId, type Run } from '../shared/types';
 import { useApp } from './context';
 import { PlatformIcon } from './components';
@@ -9,8 +9,9 @@ import { SourceManager } from './SourceManager';
 import { API_PRESETS, sourceName } from '../shared/catalog';
 import { BudgetDialog } from './BudgetDialog';
 import { RunProgress } from './RunProgress';
+import type { LibraryChannel } from './LibraryView';
 
-export function CollectView({onLibrary,onSetup,onSettings,onRunStarted}:{onLibrary:()=>void;onSetup:()=>void;onSettings:()=>void;onRunStarted?:(id:string)=>void}){
+export function CollectView({onLibrary,onSetup,onSettings,onRunStarted}:{onLibrary:(channel?:LibraryChannel)=>void;onSetup:()=>void;onSettings:()=>void;onRunStarted?:(id:string)=>void}){
   const {state,t,act,confirm,pending}=useApp();const [saved]=useState(()=>state.selection||readCollectionPreferences(state.demo));
   const [selected,setSelected]=useState<SourceId[]>(saved?.sources||[]);const [initialized,setInitialized]=useState(false);const [instances,setInstances]=useState<string[]>(state.selection?.instances||[]);
   const [range,setRange]=useState(saved?.range||false);const [from,setFrom]=useState(saved?.from||'');const [to,setTo]=useState(saved?.to||'');
@@ -48,9 +49,9 @@ export function CollectView({onLibrary,onSetup,onSettings,onRunStarted}:{onLibra
     <header className="focus-intro">
       <div>
         <h1>{t('把经验，变成你的 Skills。','Turn experience into your Skills.')}</h1>
-        <p className="focus-subtitle">{t('本地稀疏特征聚类预筛 · 预算受控提炼可复用 SKILL.md','Local sparse feature clustering · Budget-controlled SKILL.md synthesis')}</p>
+        <p className="focus-subtitle">{t('本地隐私隔离 (P) · 可执行 Agent 马具 (H) · 可溯源 SKILL.md (K)','Local Privacy Vault (P) · Executable Agent Harness (H) · Verifiable SKILL.md (K)')}</p>
       </div>
-      {!state.demo&&state.stats.skills>0&&<div className="focus-intro-actions"><button className="button secondary small-button" onClick={onLibrary}><Layers size={14}/>{t(`打开技能库 (${state.stats.skills})`,`Open skill library (${state.stats.skills})`)}<ArrowRight size={14}/></button></div>}
+      {!state.demo&&state.stats.skills>0&&<div className="focus-intro-actions"><button className="button secondary small-button" onClick={()=>onLibrary('skills')}><Layers size={14}/>{t(`打开技能库 (${state.stats.skills})`,`Open skill library (${state.stats.skills})`)}<ArrowRight size={14}/></button></div>}
     </header>
     <div className="focus-cards">
       <section className="focus-card history-focus">
@@ -102,10 +103,10 @@ export function CollectView({onLibrary,onSetup,onSettings,onRunStarted}:{onLibra
           <span>{t('最近提炼的个人技能','Recently distilled Skills')}</span>
           <div className="button-group">
             {state.run&&!details&&<button className="text-button" onClick={()=>setDetails(true)}>{t('查看运行明细','Run details')}</button>}
-            <button className="text-button" onClick={onLibrary}>{t(`查看全部 ${state.skills.length} 项`,`View all ${state.skills.length}`)}<ArrowRight size={13}/></button>
+            <button className="text-button" onClick={()=>onLibrary('skills')}>{t(`查看全部 ${state.skills.length} 项`,`View all ${state.skills.length}`)}<ArrowRight size={13}/></button>
           </div>
         </div>
-        {state.skills.slice(0,5).map((skill,idx)=><button key={skill.id} className="workbench-recent-row" onClick={onLibrary}>
+        {state.skills.slice(0,5).map((skill,idx)=><button key={skill.id} className="workbench-recent-row" onClick={()=>onLibrary('skills')}>
           <span className="workbench-recent-badge">SKILL {String(idx+1).padStart(2,'0')}</span>
           <span className="workbench-recent-title">{skill.title}</span>
           <span className="workbench-recent-meta">{skill.sources.map(s=>sourceName(s,state.settings.language)).join(' · ')}</span>
@@ -114,7 +115,33 @@ export function CollectView({onLibrary,onSetup,onSettings,onRunStarted}:{onLibra
       </>}
     </section>}
     {!state.demo&&<button className="focus-sample" disabled={busy} onClick={()=>act('demo')}><Play size={13}/>{t('先看看技能样例','Explore a sample skill')}<ArrowRight size={13}/></button>}
+    <section className="three-channel-strip" aria-label={t('三通道编译工作台','Three-channel compiler outputs')}>
+      <button type="button" className="channel-strip-card" onClick={()=>onLibrary('privacy')}>
+        <span className="channel-strip-icon is-p"><Lock size={16}/></span>
+        <div>
+          <strong>{t('隐私保险箱 (P)','Privacy Vault (P)')}</strong>
+          <span>{state.threeChannel?.privacyUnique?t(`已隔离 ${state.threeChannel.privacyUnique} 类实体 · AES-256-GCM`,`${state.threeChannel.privacyUnique} entities isolated · AES-256-GCM`):t('10 类双语密钥隔离 · 实时沙盒测试','10-class bilingual quarantine · Live tester')}</span>
+        </div>
+        <ChevronRight size={14} className="muted"/>
+      </button>
+      <button type="button" className="channel-strip-card" onClick={()=>onLibrary('harness')}>
+        <span className="channel-strip-icon is-h"><Shield size={16}/></span>
+        <div>
+          <strong>{t('Agent 马具 (H)','Agent Harness (H)')}</strong>
+          <span>{state.threeChannel?.harnessRules?t(`${state.threeChannel.harnessRules} 条可执行规则 · ECC & Codex`,`${state.threeChannel.harnessRules} compiled rules · ECC & Codex`):t('ECC hooks.json & Codex .rules · 守门仿真','ECC hooks.json & Codex .rules · Guard sim')}</span>
+        </div>
+        <ChevronRight size={14} className="muted"/>
+      </button>
+      <button type="button" className="channel-strip-card" onClick={()=>onLibrary('skills')}>
+        <span className="channel-strip-icon is-k"><LibraryBig size={16}/></span>
+        <div>
+          <strong>{t('技能手册 (K)','Skills Library (K)')}</strong>
+          <span>{state.stats.skills?t(`${state.stats.skills} 项可溯源 SKILL.md · 一键安装`,`${state.stats.skills} verifiable SKILL.md · Ready to install`):t('Anchor-DAG 排序 · 100% 原文依据溯源','Anchor-DAG ordering · Verbatim provenance')}</span>
+        </div>
+        <ChevronRight size={14} className="muted"/>
+      </button>
+    </section>
     {sourceOpen&&<SourceManager selected={selected} onSelected={setSelected} instances={instances} onInstances={setInstances} range={range} onRange={setRange} from={from} onFrom={setFrom} to={to} onTo={setTo} onSetup={onSetup} onClose={()=>setSourceOpen(false)} onImported={run=>{setDetails(true);onRunStarted?.(run.id);}}/>}
-    {assistantOpen&&<AssistantPicker value={generatorId} initialTab={assistantTab} onChoose={setGeneratorId} onClose={()=>setAssistantOpen(false)}/>}{budgetOpen&&<BudgetDialog onClose={()=>{setBudgetOpen(false);setPendingStart(null);}} onSaved={calls=>{const next=pendingStart;setPendingStart(null);if(next!==null){if(calls===0&&state.stats.skills>0){onLibrary();return;}void start(next===true?undefined:next,true);}}}/>}
+    {assistantOpen&&<AssistantPicker value={generatorId} initialTab={assistantTab} onChoose={setGeneratorId} onClose={()=>setAssistantOpen(false)}/>}{budgetOpen&&<BudgetDialog onClose={()=>{setBudgetOpen(false);setPendingStart(null);}} onSaved={calls=>{const next=pendingStart;setPendingStart(null);if(next!==null){if(calls===0&&state.stats.skills>0){onLibrary('skills');return;}void start(next===true?undefined:next,true);}}}/>}
   </div>;
 }
