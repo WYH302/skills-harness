@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20%7C%20Linux-neutral.svg)](https://github.com/WYH302/skills-harness/releases/latest)
 [![Tests](https://img.shields.io/badge/Tests-157%20Unit%20%2B%206%20E2E%20Passing-success.svg)](tests/)
 
-[🚀 Download v1.0.0](https://github.com/WYH302/skills-harness/releases/latest) · [Bilingual README (中文 + EN)](README.md) · [Contributing](CONTRIBUTING.md) · [Installation](docs/INSTALL.md) · [Compatibility](docs/COMPATIBILITY.md) · [Privacy](docs/PRIVACY.md)
+[🚀 Download v1.0.0](https://github.com/WYH302/skills-harness/releases/latest) · [Bilingual README (中文 + EN)](README.md) · [Contributing](CONTRIBUTING.md) · [Installation](docs/INSTALL.md) · [Compatibility](docs/COMPATIBILITY.md) · [Privacy](docs/PRIVACY.md) · [☕ Sponsor](#support-and-sponsor)
 
 ![Skills-Harness Desktop Dark](docs/images/home-dark.png)
 
@@ -96,3 +96,15 @@ If you find this open-source workbench or three-channel compilation pipeline hel
 ## License & Contributing
 
 Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and PR guidelines, and [README.md](README.md) for the complete bilingual documentation.
+
+---
+
+<a id="support-and-sponsor"></a>
+
+## ☕ Support & Sponsor
+
+**Skills-Harness is free and open-source under the MIT license (feel free to use it completely for free!).** If it saves you time curating agent workflows, you can support ongoing development in any of these ways:
+
+| WeChat Reward / 微信赞赏码 | Equally Appreciated Free Support |
+| :---: | :--- |
+| <img src="docs/images/wechat-sponsor.jpg" alt="WeChat Reward QR Code" width="220" /><br><sub>Scan via WeChat · Buy the author a coffee</sub> | • ⭐ **Star** this repository so others can discover it<br>• 🐛 Report bugs or UX papercuts via [**Issues**](https://github.com/WYH302/skills-harness/issues)<br>• 🔧 **Fork & open a PR** to add adapters or harness targets<br>• 📣 Share it with fellow Claude Code, Codex & Cursor users |

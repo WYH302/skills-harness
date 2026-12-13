@@ -280,6 +280,14 @@ test('appearance theme persistence, 3-channel harness simulator, privacy vault s
     await page.getByRole('radio', { name: '澄青' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal');
 
+    // Verify restrained Sponsor QR modal renders offline with valid image & zero CSP errors
+    await page.getByRole('button', { name: '打赏支持' }).click();
+    const sponsorImg = page.getByRole('img', { name: '微信赞赏码' });
+    await expect(sponsorImg).toBeVisible();
+    await expect.poll(() => sponsorImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await page.screenshot({ path: 'test-results/qa-sponsor-dark.png' });
+    await page.getByRole('button', { name: '知道了' }).click();
+
     // 4. Test Agent Harness (H) tab live guard simulator in Dark mode
     await page.getByRole('navigation').getByRole('button', { name: /技能库/ }).click();
     await page.getByRole('tab', { name: /Agent 马具/ }).click();

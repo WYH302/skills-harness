@@ -8,6 +8,7 @@ import {
   Folder,
   FolderOpen,
   Globe2,
+  Heart,
   KeyRound,
   LockKeyhole,
   Monitor,
@@ -21,8 +22,9 @@ import {
 } from 'lucide-react';
 import type { AccentPreset, AppearanceSettings, BootDiagnostics, DensityMode, FontScale, Settings, ThemeMode } from '../shared/types';
 import { useApp } from './context';
-import { Checkbox, PlatformIcon } from './components';
+import { Checkbox, Modal, PlatformIcon } from './components';
 import { localizeNotice } from '../shared/localization';
+import wechatSponsorImg from './assets/wechat-sponsor.jpg';
 
 const ACCENT_OPTIONS: { id: AccentPreset; zh: string; en: string; swatch: string }[] = [
   { id: 'teal', zh: '澄青', en: 'Teal', swatch: '#0F766E' },
@@ -40,6 +42,7 @@ export function SettingsView({ onSetup }: { onSetup: () => void }) {
   const [apiKey, setApiKey] = useState('');
   const [dirty, setDirty] = useState(false);
   const [diagnostics, setDiagnostics] = useState<BootDiagnostics | null>(null);
+  const [sponsorOpen, setSponsorOpen] = useState(false);
 
   useEffect(() => {
     setDraft(previous =>
@@ -782,9 +785,55 @@ export function SettingsView({ onSetup }: { onSetup: () => void }) {
               <ExternalLink size={14} />
               {t('反馈与建议', 'Issues & PRs')}
             </button>
+            <button
+              className="button secondary small-button sponsor-trigger-btn"
+              onClick={() => setSponsorOpen(true)}
+            >
+              <Heart size={14} />
+              {t('打赏支持', 'Buy a coffee')}
+            </button>
           </div>
         </div>
       </section>
+
+      {sponsorOpen && (
+        <Modal
+          title={t('请作者喝杯咖啡 · 支持开源维护', 'Support Skills-Harness')}
+          onClose={() => setSponsorOpen(false)}
+        >
+          <div className="sponsor-modal-body">
+            <div className="sponsor-qr-frame">
+              <img src={wechatSponsorImg} alt={t('微信赞赏码', 'WeChat Reward QR Code')} />
+            </div>
+            <div className="sponsor-copy">
+              <p>
+                {t(
+                  'Skills-Harness 采用 MIT 协议完全免费开源，也非常欢迎直接白嫖使用或二次修改！',
+                  'Skills-Harness is 100% free and open-source under the MIT license—feel free to use, fork, and modify it!'
+                )}
+              </p>
+              <p className="muted small">
+                {t(
+                  '如果它帮你省下了整理历史和调试 Agent 的时间，欢迎微信扫码随缘请作者喝杯咖啡，或在 GitHub 点个 Star 鼓励一下。',
+                  'If it saves you time distilling chat histories and guarding agents, scan via WeChat to buy the author a coffee or drop a Star on GitHub.'
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="modal-actions">
+            <button
+              className="button secondary"
+              onClick={() => void act('openExternal', { url: REPO_URL })}
+            >
+              <ExternalLink size={14} />
+              {t('去 GitHub 点 Star', 'Star on GitHub')}
+            </button>
+            <button className="button primary" onClick={() => setSponsorOpen(false)}>
+              {t('知道了', 'Done')}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {dirty && (
         <div className="settings-save-bar" role="status">

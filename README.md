@@ -12,7 +12,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20%7C%20Linux-neutral.svg)](https://github.com/WYH302/skills-harness/releases/latest)
 [![Tests](https://img.shields.io/badge/Tests-157%20Unit%20%2B%206%20E2E%20Passing-success.svg)](tests/)
 
-[🚀 下载 v1.0.0 桌面版 (Releases)](https://github.com/WYH302/skills-harness/releases/latest) · [✨ v1.0.0 新特性](#-v100-新特性--whats-new-in-v100) · [中文说明](#-项目简介) · [English Guide](README.en.md) · [界面预览](#️-架构流程与界面预览--architecture--ui-gallery) · [快速开始](#-快速开始--quick-start) · [参与贡献](CONTRIBUTING.md)
+[🚀 下载 v1.0.0 桌面版 (Releases)](https://github.com/WYH302/skills-harness/releases/latest) · [✨ v1.0.0 新特性](#-v100-新特性--whats-new-in-v100) · [中文说明](#-项目简介) · [English Guide](README.en.md) · [界面预览](#️-架构流程与界面预览--architecture--ui-gallery) · [快速开始](#-快速开始--quick-start) · [参与贡献](CONTRIBUTING.md) · [☕ 赞赏支持](#support-and-sponsor)
 
 ![Skills-Harness Desktop Dark](docs/images/home-dark.png)
 
@@ -209,3 +209,15 @@ skills-harness/
 - 本项目采用 **[MIT License](LICENSE)** 开源，第三方依赖说明见 [OPEN_SOURCE_ATTRIBUTIONS.md](OPEN_SOURCE_ATTRIBUTIONS.md)。
 - 详细开发与 PR 指南请见 **[CONTRIBUTING.md](CONTRIBUTING.md)**。
 - **再次欢迎大家在我的基础上进行二次修改改进，欢迎提交 Issue 与 PR 批评指正！**
+
+---
+
+<a id="support-and-sponsor"></a>
+
+## ☕ 请作者喝杯咖啡 / Support & Sponsor
+
+**Skills-Harness 遵循 MIT 协议永久免费开源，也完全欢迎白嫖！** 如果这个小工具帮你省下了整理历史记录与调试 Agent 的时间，欢迎通过以下任意方式支持项目继续维护：
+
+| 微信赞赏码 / WeChat Reward | 同样珍贵的免费支持方式 / Free Ways to Support |
+| :---: | :--- |
+| <img src="docs/images/wechat-sponsor.jpg" alt="WeChat Reward QR Code" width="220" /><br><sub>微信扫码随缘打赏 · “也欢迎白嫖！”</sub> | • ⭐ 给仓库点一颗 **Star**，让更多开发者看到它<br>• 🐛 遇到 Bug 或体验瑕疵随时提交 [**Issue**](https://github.com/WYH302/skills-harness/issues)<br>• 🔧 **Fork / 提交 PR**，一起扩展更多 AI 平台与马具目标<br>• 📣 分享给身边同样用 Claude Code / Codex / Cursor 的朋友 |

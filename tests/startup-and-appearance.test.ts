@@ -70,8 +70,8 @@ describe('startup reliability & appearance preferences', () => {
   it('validates Windows drive-casing and CJK renderer file URLs without false rejections', () => {
     const samplePath =
       process.platform === 'win32'
-        ? 'D:\\Projects\\把聊天记录做成skill\\dist\\renderer\\index.html'
-        : '/tmp/把聊天记录做成skill/dist/renderer/index.html';
+        ? 'D:\\Apps\\示例工作区\\dist\\renderer\\index.html'
+        : '/tmp/示例工作区/dist/renderer/index.html';
     const expected = canonicalRendererUrl(undefined, samplePath);
     assert.equal(isTrustedRendererUrl(expected, expected), true);
     assert.equal(isTrustedRendererUrl(`${expected}#settings`, expected), true);

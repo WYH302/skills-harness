@@ -1746,3 +1746,50 @@ select option {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Restrained Sponsor / Support Modal (SettingsView)
+   ========================================================================== */
+
+.sponsor-trigger-btn svg {
+  color: #E11D48;
+}
+
+:root[data-theme="dark"] .sponsor-trigger-btn svg {
+  color: #FB7185;
+}
+
+.sponsor-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.sponsor-qr-frame {
+  width: 248px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--sh-border-strong);
+  background: var(--sh-surface-alt);
+  box-shadow: var(--sh-shadow-sm);
+}
+
+.sponsor-qr-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.sponsor-copy {
+  max-width: 420px;
+  display: grid;
+  gap: 6px;
+}
+
+.sponsor-copy p {
+  margin: 0;
+  text-wrap: pretty;
+}
