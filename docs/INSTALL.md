@@ -2,11 +2,11 @@
 
 ## Windows
 
-双击交付目录中的 **`SkillHarbor-Setup-0.1.12-x64.exe`**。一键安装完成后，直接双击桌面 **SkillHarbor** 图标，或从开始菜单打开。程序自带运行环境，安装到当前用户，不请求管理员权限。可以在 Windows「已安装的应用」中找到卸载入口；卸载程序的配置保留个人资料库。
+双击交付目录中的 **`skills-harness-Setup-1.0.0-x64.exe`**。一键安装完成后，直接双击桌面 **Skills-Harness** 图标，或从开始菜单打开。程序自带运行环境，安装到当前用户，不请求管理员权限。可以在 Windows「已安装的应用」中找到卸载入口；卸载程序的配置保留个人资料库。
 
-Run the Windows installer, then open SkillHarbor from its desktop or Start menu entry. It bundles the runtime and installs per user without administrator elevation. The Windows Installed Apps entry provides an uninstaller. Personal libraries are stored separately and configured to survive uninstall.
+Run the Windows installer (`skills-harness-Setup-1.0.0-x64.exe`), then open **Skills-Harness** from its desktop or Start menu entry. It bundles the runtime and installs per user without administrator elevation. The Windows Installed Apps entry provides an uninstaller. Personal libraries are stored separately and configured to survive uninstall.
 
-免安装用户仍可打开 `SkillHarbor-0.1.12-Windows-x64.exe`。便携包将程序资源解压到临时位置，资料库仍保存在用户目录。当前安装包和程序均未做代码签名，不代表已取得发行者认证。
+免安装用户仍可打开 `skills-harness-1.0.0-Windows-x64.exe`。便携包将程序资源解压到临时位置，资料库仍保存在用户目录。当前安装包和程序均未做代码签名，不代表已取得发行者认证。
 
 The portable executable remains available. Both distributions are unsigned; no verified-publisher claim is made.
 
@@ -30,7 +30,7 @@ See [BROWSER.md](BROWSER.md) for website-specific methods, limits and troublesho
 
 ## 分析方式 / Analysis
 
-默认先在本机整理并精选材料，预筛不调用模型。首页“切换助手”默认提供“我的会员／本机模型／API 接入”。可通过官方 ChatGPT 页面授权，或沿用已登录的官方客户端。普通 API Key 不是默认门槛。规则仅预处理，无模型时引导连接，不生成替代技能。具体账号、费用和实测范围见 [会员接入说明](FOCUS_AND_MEMBERSHIP.md)。没有足够具体步骤时，可能不生成技能。可以在设置中连接本机 Ollama 等 OpenAI 兼容服务，例如地址 `http://127.0.0.1:11434/v1`，并填写本机已经安装的模型名称。模型安装与下载由用户自己控制，应用不会自动下载大模型。
+默认先在本机整理并精选材料，预筛不调用模型。首页“切换助手”默认提供“主流助手／本机模型／API 接入”，可沿用已登录的官方 CLI 客户端或本机离线提炼引擎，普通 API Key 不是默认门槛。没有足够具体步骤时，可能不生成技能。可以在设置中连接本机 Ollama 等 OpenAI 兼容服务，例如地址 `http://127.0.0.1:11434/v1`，并填写本机已经安装的模型名称。模型安装与下载由用户自己控制，应用不会自动下载大模型。
 
 Local extraction has no model cost. A local OpenAI-compatible server can interpret less structured histories. Choose a model that is actually installed on that server; the app does not download model weights automatically.
 
@@ -46,7 +46,7 @@ Remote processing requires explicit endpoint-specific consent. Saved keys are bo
 
 ZIP exports contain focused skill directories with `SKILL.md` and aggregate provenance. They omit source transcripts and local database files. Review the generated instructions and free text before sharing or installing.
 
-应用只向检测到的 Codex / Claude Code 个人技能目录安装。路径来自已知目录与现有配置的检测，不来自模型输出。若目标技能已经存在，安装会停止以保留现有修改；使用导出进行人工合并。安装成功只说明文件写入目标位置，不证明助手已加载或执行该技能。
+应用只向检测到的兼容 Agent 个人技能目录安装。路径来自已知目录与现有配置的检测，不来自模型输出。若目标技能已经存在，安装会停止以保留现有修改；使用导出进行人工合并。安装成功只说明文件写入目标位置，不证明助手已加载或执行该技能。
 
 ## 存储和恢复 / Storage and recovery
 
@@ -59,13 +59,13 @@ Changed storage locations are applied on restart; the original copy is retained.
 ## 从源码构建 / Build from source
 
 ```sh
-npm ci --registry=https://registry.npmjs.org
+npm ci
 npm run typecheck
 npm run build
 npm start
 ```
 
-`npm run package` builds a Windows x64 portable executable. `npm run package:all` selects the configured native target on its host. Windows builds were executed in this delivery; macOS/Linux builds require the corresponding machine, platform dependencies and any release signing/notarization desired by the publisher. CI configuration is supplied, but remote CI has not been dispatched or claimed as passing.
+`npm run package` builds Windows x64 NSIS installer and portable executables. `npm run package:all` selects the configured native target on its host. macOS/Linux builds can also be triggered via GitHub Actions (`Build and verify` workflow dispatch).
 
 开发时可用 `SKILLHARBOR_DATA_DIR` 指定隔离资料库。测试使用临时目录和人工构造的数据，不读取开发者聊天历史。
 
@@ -73,16 +73,16 @@ npm start
 
 | 情况 / Situation | 处理 / Action |
 | --- | --- |
-| 没生成 Skills | 检查是否有具体流程或重复任务。默认提取对模糊上下文保守；可配置本地模型。不要靠降低标准生成填充内容。 |
+| 没生成 Skills | 检查是否有具体流程或重复任务。默认提取对模糊上下文保守；可配置本地模型或已登录 CLI。不要靠降低标准生成填充内容。 |
 | 来源不可用 | 查看来源说明。打开本地应用产生会话，或连接浏览器；必要时导入官方导出。 |
 | 接口失效或部分历史 | 保留警告和已导入结果，重试失败来源或补充导出文件。部分页面采集不能升级宣称为完整历史。 |
 | 模型预算达到上限 | 已完成的分块缓存保留。增加预算或再次运行；不重放已经成功分析的块。 |
-| 端口被占用 | 关闭另一个 SkillHarbor 实例。默认采集桥接固定为 42837，避免扩展连接任意网络地址。 |
+| 端口被占用 | 关闭另一个 Skills-Harness 实例。默认采集桥接固定为 42837，避免扩展连接任意网络地址。 |
+| 启动异常排查 | 打开「设置与隐私 → 运行诊断与开源社区 → 打开启动日志」，查看本地 `startup.log` 启动耗时与异常详情。 |
 | Electron 下载慢（开发） | 从 Electron 官方 Release 获取与锁文件相同的版本，核对官方 SHA256；不要安装未验证来源的二进制。 |
 
+默认入口为自动发现与一键生成，支持在技能库顶部直接切换 **技能手册 (K) / Agent 马具 (H) / 隐私保险箱 (P)** 三通道视图。`npm run package` 同时生成 Windows 安装程序与便携程序。
 
-默认入口已改为自动发现与一键生成，见 [操作说明](ONE_CLICK.md)。无需先手动指定历史目录或新建 API 配置。`npm run package` 现在同时生成 Windows 安装程序与便携程序。
+## 语言、外观与主流品牌
 
-## 语言与主流品牌
-
-顶栏或弹窗的“简体中文｜English”即时切换界面，不消耗模型额度。设置中另选 Skill 输出语言。生成助手先选择品牌，再连接官方账号、已登录客户端或对应 API；地区与计费类型需按所选服务确认。新增豆包等七个来源目前仅文件导入，详见 [能力范围](MAINSTREAM_AND_BILINGUAL.md)。
+顶栏或弹窗的「简体中文｜English」即时切换界面，不消耗模型额度；顶栏主题按钮支持一键切换跟随系统 / 浅色 / 深色模式。设置中另选 Skill 输出语言、5 套高对比强调色、字号缩放与紧凑密度。新增豆包、千问、Kimi、腾讯元宝等七个来源支持多格式导出文件导入，完整平台矩阵见 [README.md](../README.md)。

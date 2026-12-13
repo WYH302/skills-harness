@@ -1,14 +1,14 @@
 # 浏览器连接 / Browser connection
 
-SkillHarbor 的浏览器扩展只把你授权网站中的历史传给同一台电脑的桌面应用。它使用网站当前登录状态，不要求密码或复制 Cookie。扩展没有 `cookies`、`debugger`、浏览器历史记录或下载权限。
+Skills-Harness 的浏览器扩展只把你授权网站中的历史传给同一台电脑的桌面应用。它使用网站当前登录状态，不要求密码或复制 Cookie。扩展没有 `cookies`、`debugger`、浏览器历史记录或下载权限。
 
 The browser extension sends authorized conversations only to the desktop application on the same computer. It uses the signed-in website context. Password entry and copied cookies are not required. It has no cookies, debugger, browsing-history, or download permission.
 
 ## 安装 / Install
 
-1. 打开 SkillHarbor，在「连接浏览器」中找到扩展目录和配对码。源码目录是 `extension/`；桌面包内随附同一个目录。
+1. 打开 Skills-Harness，在「连接浏览器」中找到扩展目录和配对码。源码目录是 `extension/`；桌面包内随附同一个目录。
 2. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`，启用「开发者模式」，选择「加载已解压的扩展」，选中该目录。
-3. 打开工具栏中的 SkillHarbor 扩展，输入桌面应用显示的配对码。配对码有效期为十分钟；过期后在桌面应用重新生成。
+3. 打开工具栏中的 Skills-Harness 扩展，输入桌面应用显示的配对码。配对码有效期为十分钟；过期后在桌面应用重新生成。
 4. 在扩展中勾选准备使用的网站，点击「允许选中的网站」。浏览器会单独显示网站访问授权。未授权的网站不会访问。
 5. 打开所选网站并自行登录。回到桌面应用刷新来源状态，勾选来源，点击「收集历史并生成 Skills」。
 
@@ -53,7 +53,7 @@ The authenticated loopback bridge accepts only the desktop's expected host and a
 | 请登录 / Sign-in needed | Open the selected service in this browser profile and sign in yourself. Refresh extension status. |
 | 部分读取 / Partial coverage | Read the source warning. Import an official provider export if more history is available there. |
 | 更新后仍使用旧扩展 / Old extension after upgrade | Replace the extension folder, click Reload on the browser extensions page, then reopen affected site tabs. |
-| 端口被占用 / Port in use | Close another running SkillHarbor instance. The extension deliberately uses a fixed loopback port, not arbitrary network endpoints. |
+| 端口被占用 / Port in use | Close another running Skills-Harness instance. The extension deliberately uses a fixed loopback port, not arbitrary network endpoints. |
 | 会话过大 / Conversation too large | The bridge rejects bodies above its documented limit instead of truncating them silently. Use an exported file import for that conversation. |
 
 自动接口兼容性需要随网站变更维护。扩展是已实现的产品组件；是否在某个登录账号上实测成功，应以验收报告中的实际记录为准。
